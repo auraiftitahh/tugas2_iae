@@ -12,7 +12,10 @@ class StudentController extends Controller
     public function index()
     {
         $students = Student::all();
-        return new studentResource($students, 'Success', 'List of students');
+        return response()->json(
+            new studentResource($students, 'Success', 'List of students'),
+            200
+        );
     }
 
     public function store(Request $request)
@@ -26,42 +29,87 @@ class StudentController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return new studentResource(null, 'Failed', $validator->errors());
+            return response()->json(
+                new studentResource(null, 'Failed', $validator->errors()),
+                400
+            );
         }
 
         $student = Student::create($request->all());
-        return new studentResource($student, 'Success', 'Student created successfully');
+
+        return response()->json(
+            new studentResource($student, 'Success', 'Student created successfully'),
+            201
+        );
     }
 
     public function show($id)
     {
         $student = Student::find($id);
+
         if ($student) {
-            return new studentResource($student, 'Success', 'Student found');
+            return response()->json(
+                new studentResource($student, 'Success', 'Student found'),
+                200
+            );
         } else {
-            return new studentResource(null, 'Failed', 'Student not found');
+            return response()->json(
+                new studentResource(null, 'Failed', 'Student not found'),
+                404
+            );
         }
     }
 
     public function update(Request $request, $id)
     {
         $student = Student::find($id);
-        if ($student) {
-            $student->update($request->all());
-            return new studentResource($student, 'Success', 'Student updated successfully');
-        } else {
-            return new studentResource(null, 'Failed', 'Student not found');
+
+        if (!$student) {
+            return response()->json(
+                new studentResource(null, 'Failed', 'Student not found'),
+                404
+            );
         }
+
+        $validator = Validator::make($request->all(), [
+            'nim' => 'required',
+            'name' => 'required',
+            'email' => 'required',
+            'address' => 'required',
+            'phone' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(
+                new studentResource(null, 'Failed', $validator->errors()),
+                400
+            );
+        }
+
+        $student->update($request->all());
+
+        return response()->json(
+            new studentResource($student, 'Success', 'Student updated successfully'),
+            200
+        );
     }
 
     public function destroy($id)
     {
         $student = Student::find($id);
+
         if ($student) {
             $student->delete();
-            return new studentResource($student, 'Success', 'Student deleted successfully');
+
+            return response()->json(
+                new studentResource($student, 'Success', 'Student deleted successfully'),
+                200
+            );
         } else {
-            return new studentResource(null, 'Failed', 'Student not found');
+            return response()->json(
+                new studentResource(null, 'Failed', 'Student not found'),
+                404
+            );
         }
     }
 }
